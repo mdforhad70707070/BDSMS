@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <title>Send SMS</title>
+</head>
+<body style="font-family:sans-serif; padding:20px;">
+  <h2>Send SMS (Alpha Net)</h2>
+  <input id="number" placeholder="Phone (88017...)" style="width:300px; padding:6px" />
+  <br/><br/>
+  <textarea id="message" placeholder="Your message" rows="4" cols="50" style="padding:6px"></textarea>
+  <br/><br/>
+  <button id="sendBtn" style="padding:8px 16px;">Send SMS</button>
+
+  <pre id="output" style="background:#f4f4f4; padding:10px; margin-top:20px;"></pre>
+
+  <script>
+    document.getElementById('sendBtn').addEventListener('click', async () => {
+      const number = document.getElementById('number').value.trim();
+      const message = document.getElementById('message').value.trim();
+      const out = document.getElementById('output');
+
+      if (!number || !message) {
+        out.textContent = "⚠️ Please enter both number and message.";
+        return;
+      }
+
+      out.textContent = "📡 Sending...";
+
+      try {
+        const res = await fetch("/.netlify/functions/sendsms", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ number, message })
+        });
+
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        out.textContent = "❌ Error: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
